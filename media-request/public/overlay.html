@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+html, body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+#container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+iframe {
+  width: 1280px;
+  height: 720px;
+  border: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+#username {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  padding: 8px 14px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 20px;
+  border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+<div id="container">
+  <div id="username"></div>
+  <div id="player"></div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+
+let timeout;
+
+socket.on("play", data => {
+  document.getElementById("username").innerText = `🎥 ${data.username}`;
+  document.getElementById("player").innerHTML = `
+    <iframe src="https://www.youtube.com/embed/${data.videoId}?autoplay=1&controls=0"
+            allow="autoplay">
+    </iframe>
+  `;
+
+  // Timeout pour finir la vidéo selon le maxTime
+  clearTimeout(timeout);
+  timeout = setTimeout(() => {
+    socket.emit("ended");
+  }, data.maxTime);
+});
+
+socket.on("clear", () => {
+  document.getElementById("player").innerHTML = "";
+  document.getElementById("username").innerText = "";
+});
+</script>
+</body>
+</html>
